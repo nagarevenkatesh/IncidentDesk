@@ -507,38 +507,7 @@ Additional information about AI tool usage and attribution is available in [AI U
 
 ![Administrator Dashboard](docs/screenshots/admin-dashboard.png)
 
-## Known Limitations
 
-- The application is designed for local execution and has not been deployed to a production cloud environment.
-- SLA monitoring operates while the backend server is running.
-- Notifications are currently delivered within the application rather than through email or SMS.
-- Incident updates, activity records, and notifications are separate database operations; full transactional consistency across these operations is not guaranteed.
-- CSV exports are limited to 5,000 records per request.
-- Administrator user listings are bounded to 100 records.
-- Generated integration-test database namespaces and indexes can accumulate during repeated local testing.
-- Comprehensive manual browser and cross-device verification, production load testing, and independent security testing remain pending.
 
-## Future Enhancements
 
-Potential improvements include:
 
-- Email and SMS notification integration.
-- Incident attachments and supporting documents.
-- Configurable SLA policies and business-hour calendars.
-- Advanced reporting and analytics.
-- Background job processing with persistent queues.
-- Real-time updates using WebSockets.
-- Expanded frontend automated testing.
-- Production deployment with monitoring and observability.
-
-These enhancements are not required to run the current application.
-
-## Developer
-
-**Venkatesh Nagare**
-
-Developed as part of the Software Developer Intern assessment for Frigga Cloud Labs.
-
-GitHub: [nagarevenkatesh](https://github.com/nagarevenkatesh)
-
-Repository: [IncidentDesk](https://github.com/nagarevenkatesh/IncidentDesk)

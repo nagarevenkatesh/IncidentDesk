@@ -219,12 +219,4 @@ The following screenshots are actual files in [`docs/screenshots/`](docs/screens
 
 Only these five privacy-reviewed screenshots are retained in the public repository: registration, sign-in, and reporter, technician, and administrator dashboards. The landing-page and report-incident captures were moved outside the repository to a private Desktop folder because they showed personal identifiers. They are not linked here. Future captures can include incident list/detail, discussion, notifications, user management, and a narrow mobile view. Do not include passwords, tokens, private incident content, or real personal data.
 
-## Known limitations and verification status
 
-- Browser-based role, layout, responsive, and end-to-end verification remains pending; automated tests do not prove rendered UI behavior. See [docs/BROWSER_VERIFICATION.md](docs/BROWSER_VERIFICATION.md).
-- Independent manual source-code inspection remains pending. The developer reported the migration against the local application database and a subsequent full 113/113 run using all five isolated MongoDB integration suites.
-- The SLA monitor runs only while the backend process is running. Notifications use bounded retries and database deduplication but are not transactional or guaranteed exactly once. Each monitor batch selects at most 100 active administrators.
-- SLA targets use elapsed calendar hours, not business-hour calendars. No email, SMS, or WebSocket delivery is implemented.
-- Logout clears cookies, but a copied stateless JWT cannot be revoked before expiry except through the server's account/session-version checks.
-- Representative MongoDB query-plan measurements remain pending.
-- The Git inventory still has substantial intended application files untracked. Review the submission inventory before staging; this documentation task does not stage or commit files. See [docs/REPOSITORY_CLEANUP.md](docs/REPOSITORY_CLEANUP.md).

@@ -1,222 +1,544 @@
 # IncidentDesk
 
-**A role-aware incident management workspace for reporting, assigning, tracking, and resolving IT incidents.** Built as a full-stack MERN assessment project for the Frigga Cloud Software Developer Intern assessment.
+**A role-aware IT incident management platform built using the MERN stack.**
 
-## The problem
+IncidentDesk is a full-stack application for reporting, assigning, tracking, and resolving IT incidents. It was developed as part of the Software Developer Intern assessment for Frigga Cloud Labs.
 
-IT support teams need a reliable way to capture incidents, make ownership clear, track work through resolution, and retain an auditable history. Email and informal chat can scatter updates, obscure assignment, and make response targets difficult to monitor.
+## Problem Statement
 
-## The solution
+IT support teams often rely on emails, spreadsheets, and informal communication to manage technical incidents. These approaches can lead to unclear ownership, delayed resolutions, scattered communication, and difficulty tracking service-level commitments.
 
-IncidentDesk gives reporters, technicians, and administrators a shared incident workflow. The React workspace uses a versioned Express API backed by MongoDB. The API enforces identity, ownership, assignment, lifecycle, and role rules; the UI presents the records and actions available to each signed-in user.
+## Solution
 
-## Features
+IncidentDesk provides a centralized workspace where users can report incidents, administrators can assign responsibilities, and technicians can manage incidents throughout their resolution lifecycle.
 
-- Cookie-based registration, login, logout, session restoration, CSRF protection, and password changes.
-- Reporter, technician, and administrator roles enforced by the backend.
-- Incident creation, scoped search and filtering, pagination, assignment, status transitions, and optimistic concurrency.
-- Public discussion comments and staff-only internal notes, with incident-scoped access.
+The platform combines role-based access control, incident tracking, SLA monitoring, notifications, collaboration, and analytical dashboards in a single application.
+
+## Key Features
+
+- Secure user registration, authentication, and session management.
+- Role-based access control for Reporters, Technicians, and Administrators.
+- End-to-end incident creation, assignment, tracking, resolution, and closure.
+- Incident search, filtering, sorting, and pagination.
+- Priority-based SLA monitoring and deadline tracking.
+- Role-specific dashboards and analytics.
+- Public comments and internal staff notes.
 - Chronological incident activity history.
-- Role-scoped MongoDB dashboard aggregates, trends, distributions, workload, and recent work.
-- SLA deadlines, status and outcome tracking, dashboard/list filters, and a local in-process monitor.
-- Persistent in-app notifications with ownership checks and deduplication for monitor events.
-- Authorized CSV export with formula-injection protection and a 5,000-row maximum.
-- Administrator user management and an explicit initial-admin provisioning command.
-- Profile/password settings and locally persisted light, dark, or system appearance preference.
-- Responsive pages with loading, empty, and error states.
+- Persistent in-app notifications.
+- Administrator user and role management.
+- Authorized CSV export with formula-injection protection.
+- Profile management and password changes.
+- Light, dark, and system appearance preferences.
+- Responsive user interface with loading, empty, and error states.
+- Optimistic concurrency protection against conflicting incident updates.
 
-## Roles and access
+## User Roles
 
-| Role | Access |
+| Role | Responsibilities |
 | --- | --- |
-| **Reporter** | Create incidents; view and update permitted fields on their own incidents before assignment; access public comments and their own dashboard data. |
-| **Technician** | View incidents assigned to them and incidents they reported; work on and resolve assigned incidents; use internal notes while currently assigned. |
-| **Administrator** | View incidents across the organization; assign technicians; manage permitted lifecycle actions and users; view administrative workload and internal notes. |
+| Reporter | Report incidents, track their progress, update permitted incident information, participate in public discussions, and view personal dashboard analytics. |
+| Technician | View assigned incidents, start work, provide resolution notes, resolve incidents, and participate in authorized internal discussions. |
+| Administrator | Manage users, assign incidents, oversee incident lifecycles, close resolved incidents, and monitor organizational performance. |
 
-Public registration always creates a Reporter. Administrators provision the initial admin account explicitly and can manage roles through the protected user-management API. Frontend route guards support navigation; backend authorization is authoritative.
+Public registration creates a Reporter account. Administrator and Technician privileges are controlled through protected backend operations.
 
-## Incident lifecycle
+Frontend route guards improve navigation, while backend authorization remains authoritative.
 
-```text
-Reported → Assigned → In progress → Resolved → Closed
+## Incident Lifecycle
+
+```mermaid
+flowchart LR
+    A[Reported] --> B[Assigned]
+    B --> C[In Progress]
+    C --> D[Resolved]
+    D --> E[Closed]
 ```
 
-Assignment is administrator-only and requires an active technician. Technicians can start and resolve their assigned work. Resolution requires notes; only administrators can close a resolved incident. Closed incidents are read-only. Updates use an incident version to reject stale writes with HTTP 409. Reassignment does not grant a former assignee continuing access unless that user is also the reporter.
+- **Reported:** A user creates an incident.
+- **Assigned:** An administrator assigns an active technician.
+- **In Progress:** The assigned technician begins working on the incident.
+- **Resolved:** The technician provides resolution notes and marks the incident as resolved.
+- **Closed:** An administrator reviews and closes the resolved incident.
 
-## SLA policy
+Closed incidents are read-only. Incident updates use version-based concurrency checks to prevent conflicting changes.
 
-Targets use elapsed calendar hours and UTC timestamps. Deadlines are calculated from incident creation; assignment and status changes do not reset the clock. An eligible active incident recalculates its target after a priority change using its original creation time. Historical outcomes are based on `resolvedAt` and are not rewritten by closing an incident.
+## SLA Management
 
-| Priority | Resolution target |
-| --- | ---: |
+IncidentDesk uses priority-based resolution targets.
+
+| Priority | Resolution Target |
+| --- | --- |
 | Critical | 4 hours |
 | High | 24 hours |
 | Medium | 48 hours |
 | Low | 72 hours |
 
-Active states are reported, assigned, and in progress. An active incident becomes at risk when at most 25% of its target remains, and breached after its deadline. Completed outcomes are met or missed. The monitor runs in-process while the backend is running; it is not an external scheduler.
+SLA deadlines are calculated using elapsed calendar hours and UTC timestamps.
 
-## Technology stack
+- **On Track:** The incident is within its resolution target.
+- **At Risk:** At most 25% of the resolution time remains.
+- **Breached:** The resolution deadline has passed.
+- **Met:** The incident was resolved within its target.
+- **Missed:** The incident was resolved after its target.
 
-- **Frontend:** React 19, Vite, Tailwind CSS v4, React Router, Axios, Lucide React.
-- **Backend:** Node.js, Express 5, Mongoose, Zod, Helmet, CORS, Morgan.
-- **Security:** bcrypt, short-lived JWT HTTP-only cookies, signed double-submit CSRF, and authentication rate limiting.
-- **Data:** MongoDB and Mongoose models/aggregations.
-- **Quality:** ESLint, Node.js built-in test runner, and Supertest.
+Assignment and status changes do not reset the SLA clock. The application includes an in-process SLA monitor and persistent notifications.
 
-## Architecture
+These targets are configurable application policy decisions, not externally certified service-level commitments.
+
+## Technology Stack
+
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React 19, Vite, Tailwind CSS v4 |
+| Routing | React Router |
+| HTTP Client | Axios |
+| Icons | Lucide React |
+| Backend | Node.js, Express 5 |
+| Database | MongoDB |
+| ODM | Mongoose |
+| Validation | Zod |
+| Authentication | JWT, HTTP-only cookies, bcrypt |
+| Security | Helmet, CORS, CSRF protection, rate limiting |
+| Testing | Node.js Test Runner, Supertest |
+| Code Quality | ESLint |
+| Version Control | Git, GitHub |
+| AI Development Tools | Code0, Codex |
+
+## System Architecture
 
 ```mermaid
 flowchart LR
-  Browser[React and Vite workspace] -->|Axios, credentials, CSRF| API[Express REST API]
-  API --> Security[Authentication, validation, authorization]
-  Security --> Services[Controllers and domain services]
-  Services --> Models[Mongoose models and aggregations]
-  Models --> Mongo[(MongoDB)]
-  Services --> Events[Activity, comments, SLA and notifications]
-  Events --> Mongo
-  API --> Health[Liveness and database readiness]
+    Browser[React Frontend] -->|Axios REST API| API[Express Backend]
+    API --> Middleware[Authentication and Validation]
+    Middleware --> Controllers[Controllers]
+    Controllers --> Services[Business Logic]
+    Services --> Models[Mongoose Models]
+    Models --> Database[(MongoDB)]
+    Services --> Monitoring[SLA Monitor]
+    Services --> Notifications[Notification Service]
+    Monitoring --> Notifications
+    Notifications --> Database
 ```
 
-The client and API are npm workspaces in one repository. Express app construction is separate from server startup. Routes delegate to controllers and services; MongoDB visibility scopes and validation are applied server-side. Liveness does not depend on MongoDB, while readiness reports database connectivity. See [Architecture](docs/ARCHITECTURE.md) for data relationships, API contracts, consistency decisions, and security details.
+The application follows a modular client-server architecture.
 
-## Repository structure
+The React frontend communicates with the Express backend through versioned REST APIs. Controllers and services manage business logic, while Mongoose handles database operations.
+
+Authentication, authorization, validation, and error handling are enforced on the backend.
+
+For additional technical details, see [Architecture Documentation](docs/ARCHITECTURE.md).
+
+## Repository Structure
 
 ```text
-client/                 React/Vite application
-  src/                  layouts, pages, features, services, context, components
-server/                 Express/Mongoose application
-  src/                  config, routes, controllers, services, middleware, models
-  scripts/              explicit administrator provisioning CLI
-  tests/                unit and MongoDB integration tests
-docs/                   architecture, testing, browser and Code0 activity records
-package.json            npm workspace commands
-package-lock.json       single workspace lockfile
+IncidentDesk/
+├── client/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── features/
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   └── services/
+│   └── .env.example
+│
+├── server/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── controllers/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   └── services/
+│   ├── scripts/
+│   ├── tests/
+│   └── .env.example
+│
+├── docs/
+│   ├── screenshots/
+│   ├── ARCHITECTURE.md
+│   ├── AI_USAGE.md
+│   └── Code0 activity reports
+│
+├── .gitignore
+├── eslint.config.js
+├── package.json
+├── package-lock.json
+└── README.md
 ```
 
-## Prerequisites
+The frontend and backend are managed using npm workspaces with a shared dependency lockfile.
 
-- Node.js 20.19+ or 22.12+ (a supported Node LTS release is recommended).
-- npm 10+.
-- Local MongoDB for database-backed features and integration tests.
+## Getting Started
 
-## Install and configure
+### Prerequisites
 
-From the repository root in PowerShell:
+Ensure the following software is installed:
+
+- Node.js 20.19+ or 22.12+; a supported Node.js LTS version is recommended.
+- npm 10 or later.
+- MongoDB Community Server.
+- Git.
+
+No paid cloud services are required to run the application locally.
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/nagarevenkatesh/IncidentDesk.git
+cd IncidentDesk
+```
+
+### 2. Install Dependencies
+
+From the project root:
+
+```bash
+npm install
+```
+
+This installs dependencies for both frontend and backend workspaces.
+
+### 3. Configure Environment Variables
+
+Create local environment files using the provided examples.
+
+**Windows PowerShell:**
 
 ```powershell
-npm.cmd install
-if (!(Test-Path 'server/.env')) { Copy-Item 'server/.env.example' 'server/.env' }
-if (!(Test-Path 'client/.env')) { Copy-Item 'client/.env.example' 'client/.env' }
+if (!(Test-Path 'server/.env')) {
+    Copy-Item 'server/.env.example' 'server/.env'
+}
+
+if (!(Test-Path 'client/.env')) {
+    Copy-Item 'client/.env.example' 'client/.env'
+}
 ```
 
-Set distinct, cryptographically random `JWT_SECRET` and `CSRF_SECRET` values in `server/.env`. Do not reuse a secret or commit local `.env` files. The server example defaults to API port 5000, MongoDB at `127.0.0.1:27017`, and database `incidentdesk`; tests use a separate `incidentdesk_test` base. The client example points to `http://localhost:5000/api/v1`.
+**Linux or macOS:**
 
-| Variable | Purpose | Local example |
-| --- | --- | --- |
-| `NODE_ENV` | Runtime mode | `development` |
-| `PORT` | Express HTTP port | `5000` |
-| `CLIENT_ORIGIN` | Explicit browser origin accepted by credentialed CORS | `http://localhost:5173` |
-| `MONGODB_URI` | Application database connection | `mongodb://127.0.0.1:27017/incidentdesk` |
-| `MONGODB_TEST_URI` | Base URI for isolated integration-test databases | `mongodb://127.0.0.1:27017/incidentdesk_test` |
-| `JWT_SECRET`, `CSRF_SECRET` | Independent authentication and CSRF signing secrets | Generate locally; examples are blank |
-| `JWT_EXPIRES_IN` | Session token lifetime | `15m` |
-| `BCRYPT_ROUNDS` | Password hashing work factor | `12` |
-| `VITE_API_BASE_URL` | Client API base URL | `http://localhost:5000/api/v1` |
+```bash
+cp -n server/.env.example server/.env
+cp -n client/.env.example client/.env
+```
 
-## Local MongoDB
+Configure the following variables in `server/.env`:
 
-Use an installed MongoDB Community Server. If it is registered as a Windows service, check and start it from an elevated PowerShell session when needed:
+| Variable | Example / Description |
+| --- | --- |
+| NODE_ENV | development |
+| PORT | 5000 |
+| CLIENT_ORIGIN | http://localhost:5173 |
+| MONGODB_URI | mongodb://127.0.0.1:27017/incidentdesk |
+| MONGODB_TEST_URI | mongodb://127.0.0.1:27017/incidentdesk_test |
+| JWT_SECRET | Generate a secure random secret |
+| CSRF_SECRET | Generate a separate secure random secret |
+| JWT_EXPIRES_IN | 15m |
+| BCRYPT_ROUNDS | 12 |
+
+Generate secure random secrets using:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+Run the command separately for each secret and configure the generated values in the server environment file.
+
+Configure `client/.env`:
+
+```env
+VITE_API_BASE_URL=http://localhost:5000/api/v1
+```
+
+Never commit actual environment files, passwords, tokens, or signing secrets.
+
+### 4. Start MongoDB
+
+Ensure MongoDB is running locally.
+
+On Windows, check the MongoDB service:
 
 ```powershell
 Get-Service MongoDB
+```
+
+If the service is stopped, start it using an elevated PowerShell terminal:
+
+```powershell
 Start-Service MongoDB
 ```
 
-Alternatively, start the installed `mongod` with a writable local data directory. Do not point tests at the application database. Integration tests generate validated, isolated `_test` database namespaces per suite and execution and clean only their own fixture records. They do not drop databases; generated test databases and indexes can accumulate.
+Alternatively, start MongoDB using the installed `mongod` executable and a writable data directory.
 
-## Provision the initial administrator
+### 5. Create the Initial Administrator
 
-Provisioning is explicit; server startup never creates an administrator. The command prompts for a password without echoing it and refuses to replace an existing account:
+The application does not automatically create administrator accounts.
 
-```powershell
-npm.cmd run provision:admin --workspace server -- --name "Full Name" --email "admin@example.com"
+Run the provisioning command:
+
+```bash
+npm run provision:admin --workspace server -- --name "Administrator" --email "admin@example.com"
 ```
 
-## Run the application
+Enter a secure password when prompted.
 
-```powershell
-npm.cmd run dev          # API and client
-npm.cmd run dev:server   # API on port 5000
-npm.cmd run dev:client   # Vite on port 5173
-npm.cmd start            # API server
-npm.cmd run build
-npm.cmd run lint
-npm.cmd test
+The password is not displayed in the terminal. The provisioning command refuses to replace an existing account.
+
+### 6. Start the Application
+
+From the project root:
+
+```bash
+npm run dev
 ```
 
-Check liveness at `GET http://localhost:5000/api/v1/health` and database readiness at `GET http://localhost:5000/api/v1/ready`.
-
-## API overview
-
-All application routes are under `/api/v1`.
-
-| Area | Endpoints |
+| Service | URL |
 | --- | --- |
-| Health | `GET /health`, `GET /ready` |
-| Authentication and account | `/auth` (register, login, logout, current session, CSRF, profile and password) |
-| Incidents | `GET/POST /incidents`, `GET /incidents/:id`, `PATCH /incidents/:id`, `PATCH /incidents/:id/assign`, `PATCH /incidents/:id/status` |
-| Incident collaboration | `GET/POST /incidents/:id/comments`, `GET /incidents/:id/activity` |
-| Export | `GET /incidents/export` (authorized, filtered CSV) |
-| Dashboard | `GET /dashboard` (role-scoped summary and analytics) |
-| Users | `/users` (admin user management and active technician selection) |
-| Notifications | `/notifications` (owned list, unread count, mark read, mark all read) |
+| Frontend | http://localhost:5173 |
+| Backend API | http://localhost:5000/api/v1 |
+| API Health | http://localhost:5000/api/v1/health |
+| Database Readiness | http://localhost:5000/api/v1/ready |
 
-Request schemas reject invalid input; list and export queries are bounded. See [API route definitions](server/src/app.js) and [Architecture](docs/ARCHITECTURE.md) for details.
+Open `http://localhost:5173` in your browser.
 
-## Security and data integrity
+The frontend and backend can also be started independently:
 
-- Passwords are bcrypt-hashed and hashes are excluded from ordinary user serialization.
-- Session JWTs use HTTP-only cookies with production Secure settings, issuer/audience checks, and expiry.
-- State-changing requests require a session-bound, signed CSRF token; credentialed CORS uses configured explicit origins.
-- Active-account and role checks run on the backend. Incident reads and mutations apply ownership/assignment scopes.
-- Zod validation, bounded request bodies, Helmet, rate limiting, centralized sanitized errors, and safe CSV cell handling are in place.
-- Incident writes use optimistic concurrency. Notification and activity records are separate writes from incident changes; standalone MongoDB transaction guarantees are not claimed.
+```bash
+npm run dev:client
+npm run dev:server
+```
 
-## Testing and latest verification
+## Example Application Workflow
 
-After the guarded legacy-index migration, the developer independently reported **113/113 tests passed**, with all five MongoDB integration suites executed and no skips (10570.1435 ms). ESLint completed without errors. The production build passed with Vite 7.3.8, 1,807 modules transformed in 3.79 seconds (HTML 0.65 kB, CSS 103.54 kB, JavaScript 430.19 kB). The developer reported migration output `removed: true`, `alreadyAbsent: false`, `preservedIndex: referenceNumber_1`. The earlier 102/102 run and Codex's 80 runnable tests with five suite-level MongoDB skips remain historical evidence. See [docs/TESTING.md](docs/TESTING.md) for the full history and attribution.
+1. Register a Reporter account.
+2. Sign in as the Reporter and create an incident.
+3. Sign in as the Administrator.
+4. Use administrator user management to configure an active Technician account.
+5. Assign the reported incident to the Technician.
+6. Sign in as the Technician and start working on the incident.
+7. Add public comments or authorized internal notes.
+8. Provide resolution notes and resolve the incident.
+9. Sign in as the Administrator and close the resolved incident.
+10. Review incident history, notifications, and dashboard analytics.
 
-## Code0 activities
+## API Overview
 
-### AI-assisted development experience
+All application endpoints are prefixed with `/api/v1`.
 
-Code0 supported development with read-only architecture and security reviews, incident-collaboration design recommendations, test-coverage recommendations, and debugging/submission-readiness analysis. Codex implemented the application, tests, focused fixes, and documentation. The developer independently ran the supplied test, lint, build, and MongoDB migration verification steps. Code0 did not modify source files or run the final developer verification. Activity records:
+| Module | Endpoint | Description |
+| --- | --- | --- |
+| Health | GET /health | API liveness |
+| Readiness | GET /ready | Database readiness |
+| Authentication | /auth | Registration, login, logout, sessions, CSRF, profile and password |
+| Incidents | GET /incidents | List authorized incidents |
+| Incidents | POST /incidents | Create an incident |
+| Incidents | GET /incidents/:id | Retrieve incident details |
+| Incidents | PATCH /incidents/:id | Update permitted incident information |
+| Assignment | PATCH /incidents/:id/assign | Assign a technician |
+| Lifecycle | PATCH /incidents/:id/status | Update incident status |
+| Comments | GET /incidents/:id/comments | Retrieve authorized comments |
+| Comments | POST /incidents/:id/comments | Add a comment or internal note |
+| Activity | GET /incidents/:id/activity | Retrieve incident activity |
+| Export | GET /incidents/export | Export authorized incident data |
+| Dashboard | GET /dashboard | Retrieve role-scoped analytics |
+| Users | /users | Administrator user management |
+| Notifications | /notifications | Retrieve and manage owned notifications |
 
-1. [Architecture analysis](docs/CODE0_ARCHITECTURE_REVIEW.md)
-2. [Security review](docs/CODE0_SECURITY_REVIEW.md)
-3. [Incident collaboration feature analysis](docs/CODE0_FEATURE_ENHANCEMENT.md)
-4. [Test coverage assessment](docs/CODE0_TEST_COVERAGE_REVIEW.md)
-5. [Debugging, optimization, and repository readiness](docs/CODE0_DEBUGGING_OPTIMIZATION.md)
+API requests are validated, and protected operations enforce authentication, authorization, ownership, and assignment rules.
 
-## Screenshots
+See [Architecture Documentation](docs/ARCHITECTURE.md) for additional implementation details.
 
-The following screenshots are actual files in [`docs/screenshots/`](docs/screenshots/):
+## Security and Data Integrity
 
-### Account access
+IncidentDesk implements multiple application-level security controls:
 
-![IncidentDesk registration page](docs/screenshots/registration.png)
+- Password hashing using bcrypt.
+- Short-lived JWT authentication using HTTP-only cookies.
+- Session-bound signed CSRF protection.
+- Backend role-based authorization.
+- Incident ownership and assignment validation.
+- Active-account verification.
+- Authentication rate limiting.
+- Request validation using Zod.
+- Security headers using Helmet.
+- Explicit credentialed CORS configuration.
+- Sanitized API error responses.
+- CSV formula-injection protection.
+- Unique incident reference numbers.
+- Optimistic concurrency for incident updates.
+- Session invalidation following password changes.
+- Environment-based secret management.
 
-![IncidentDesk sign-in page](docs/screenshots/sign-in.png)
+Security-sensitive operations are validated on the backend rather than relying exclusively on frontend restrictions.
 
-### Role dashboards
+These controls are application-level protections and do not represent an independent penetration test or production security certification.
 
-![Reporter dashboard](docs/screenshots/reporter-dashboard.png)
+## Testing and Verification
 
-![Technician dashboard](docs/screenshots/technician-dashboard.png)
+The application was verified using automated unit tests, API tests, and MongoDB integration tests.
 
-![Administrator dashboard](docs/screenshots/admin-dashboard.png)
+| Verification | Result |
+| --- | --- |
+| Total automated tests | 113 |
+| Passed | 113 |
+| Failed | 0 |
+| Skipped | 0 |
+| MongoDB integration suites | 5/5 passed |
+| ESLint | Passed |
+| Production build | Passed |
 
-Only these five privacy-reviewed screenshots are retained in the public repository: registration, sign-in, and reporter, technician, and administrator dashboards. The landing-page and report-incident captures were moved outside the repository to a private Desktop folder because they showed personal identifiers. They are not linked here. Future captures can include incident list/detail, discussion, notifications, user management, and a narrow mobile view. Do not include passwords, tokens, private incident content, or real personal data.
+The latest developer-executed automated verification completed with all five MongoDB integration suites running successfully.
 
+The production build completed using Vite 7.3.8 with 1,807 modules transformed.
 
+### Test Coverage Areas
+
+- Authentication and session management.
+- Role-based access control.
+- Password and profile management.
+- Incident creation and reference uniqueness.
+- Assignment and lifecycle transitions.
+- Concurrent incident updates.
+- Public and internal discussion permissions.
+- Dashboard aggregation and ownership isolation.
+- SLA calculations and monitoring.
+- Notification persistence and deduplication.
+- CSV export and input safety.
+- Database integrity and legacy-index migration.
+- Server startup and error handling.
+
+### Run Automated Tests
+
+```bash
+npm test
+```
+
+MongoDB must be running to execute the database-backed integration suites.
+
+Tests use isolated test database namespaces rather than the application database.
+
+### Run Code Quality Checks
+
+```bash
+npm run lint
+```
+
+### Create a Production Build
+
+```bash
+npm run build
+```
+
+The results above describe the recorded local verification run. Comprehensive manual browser and cross-device verification remains pending.
+
+## AI-Assisted Development Experience
+
+AI-assisted development was used to support architecture understanding, implementation, security analysis, debugging, and testing.
+
+Code0 was used for structured read-only analysis and technical recommendations. Codex was used to implement application features, automated tests, focused fixes, and documentation.
+
+The developer independently executed the local test suite, lint checks, production build, and database migration verification.
+
+This approach combined AI-generated recommendations with implementation review and actual execution evidence rather than relying solely on generated code.
+
+### Code0 Development Activities
+
+#### 1. Architecture Analysis
+
+Code0 analyzed the application structure, authentication flow, API organization, database models, and service boundaries.
+
+The review helped identify architectural improvements and opportunities to reduce unnecessary operations.
+
+[View Architecture Analysis](docs/CODE0_ARCHITECTURE_REVIEW.md)
+
+#### 2. Security Review
+
+Code0 reviewed authentication, CSRF protection, password handling, rate limiting, and database access patterns.
+
+The recommendations supported improvements to session-bound CSRF protection, password validation, and authentication-related testing.
+
+[View Security Review](docs/CODE0_SECURITY_REVIEW.md)
+
+#### 3. Feature Enhancement
+
+Code0 analyzed the design of incident collaboration through public comments and internal staff notes.
+
+The recommendations helped define authorization rules, comment visibility, reassignment behavior, and pagination.
+
+[View Feature Enhancement](docs/CODE0_FEATURE_ENHANCEMENT.md)
+
+#### 4. Test Coverage Assessment
+
+Code0 reviewed existing tests and identified additional scenarios involving concurrent updates, authorization changes, SLA monitoring, error handling, and database integrity.
+
+The recommended backend scenarios were implemented and included in subsequent automated verification.
+
+[View Test Coverage Assessment](docs/CODE0_TEST_COVERAGE_REVIEW.md)
+
+#### 5. Debugging and Optimization
+
+Code0 reviewed application startup, SLA monitoring behavior, documentation, and repository readiness.
+
+The recommendations supported improvements to startup error handling, bounded notification retries, and final submission preparation.
+
+[View Debugging and Optimization](docs/CODE0_DEBUGGING_OPTIMIZATION.md)
+
+Additional information about AI tool usage and attribution is available in [AI Usage Documentation](docs/AI_USAGE.md).
+
+## Application Screenshots
+
+### Registration
+
+![IncidentDesk Registration](docs/screenshots/registration.png)
+
+### Sign In
+
+![IncidentDesk Sign In](docs/screenshots/sign-in.png)
+
+### Reporter Dashboard
+
+![Reporter Dashboard](docs/screenshots/reporter-dashboard.png)
+
+### Technician Dashboard
+
+![Technician Dashboard](docs/screenshots/technician-dashboard.png)
+
+### Administrator Dashboard
+
+![Administrator Dashboard](docs/screenshots/admin-dashboard.png)
+
+## Known Limitations
+
+- The application is designed for local execution and has not been deployed to a production cloud environment.
+- SLA monitoring operates while the backend server is running.
+- Notifications are currently delivered within the application rather than through email or SMS.
+- Incident updates, activity records, and notifications are separate database operations; full transactional consistency across these operations is not guaranteed.
+- CSV exports are limited to 5,000 records per request.
+- Administrator user listings are bounded to 100 records.
+- Generated integration-test database namespaces and indexes can accumulate during repeated local testing.
+- Comprehensive manual browser and cross-device verification, production load testing, and independent security testing remain pending.
+
+## Future Enhancements
+
+Potential improvements include:
+
+- Email and SMS notification integration.
+- Incident attachments and supporting documents.
+- Configurable SLA policies and business-hour calendars.
+- Advanced reporting and analytics.
+- Background job processing with persistent queues.
+- Real-time updates using WebSockets.
+- Expanded frontend automated testing.
+- Production deployment with monitoring and observability.
+
+These enhancements are not required to run the current application.
+
+## Developer
+
+**Venkatesh Nagare**
+
+Developed as part of the Software Developer Intern assessment for Frigga Cloud Labs.
+
+GitHub: [nagarevenkatesh](https://github.com/nagarevenkatesh)
+
+Repository: [IncidentDesk](https://github.com/nagarevenkatesh/IncidentDesk)

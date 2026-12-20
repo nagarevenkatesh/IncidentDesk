@@ -28,3 +28,6 @@ db/
 vite.config.*.timestamp-*
 .DS_Store
 Thumbs.db
+
+# Vite cache
+.vite/
